@@ -6,9 +6,16 @@ RAG = Retrieval-Augmented Generation:
 2. Turn each chunk into an embedding (a vector of numbers)
 3. For a question, find the most similar chunks
 4. Give only those chunks to the LLM and let it answer
+
+Before running: ollama pull nomic-embed-text
 """
 
-from summarizer import client
+import numpy as np
+import ollama
+
+from summarizer import ask_llm
+
+EMBED_MODEL = "nomic-embed-text"  # local embedding model
 
 
 def split_into_chunks(pages: list[str], chunk_size: int = 500) -> list[dict]:
@@ -23,7 +30,8 @@ def split_into_chunks(pages: list[str], chunk_size: int = 500) -> list[dict]:
 
 def embed(texts: list[str]) -> list[list[float]]:
     """Return one embedding vector per text."""
-    # TODO: use client.embeddings.create(...)
+    # TODO: use ollama.embed(model=EMBED_MODEL, input=texts)
+    #       and return the "embeddings" from the result
     pass
 
 
@@ -31,7 +39,7 @@ def find_relevant_chunks(question: str, chunks: list[dict], top_k: int = 3) -> l
     """Return the top_k chunks most similar to the question.
 
     Tip: cosine similarity between the question embedding
-    and each chunk embedding.
+    and each chunk embedding (numpy helps here).
     """
     # TODO
     pass
@@ -39,5 +47,5 @@ def find_relevant_chunks(question: str, chunks: list[dict], top_k: int = 3) -> l
 
 def answer_question(question: str, chunks: list[dict]) -> str:
     """Answer the question using ONLY the relevant chunks, with page numbers."""
-    # TODO
+    # TODO: build a prompt with the relevant chunks, then call ask_llm(prompt)
     pass
