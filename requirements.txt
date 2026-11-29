@@ -1,4 +1,4 @@
 pypdf
-openai
-python-dotenv
+ollama
+numpy
 streamlit
