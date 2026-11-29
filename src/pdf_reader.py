@@ -4,22 +4,32 @@ Step 1: PDF reading
 Extract the text from a lecture PDF, page by page.
 """
 
+from typing import BinaryIO
+
 from pypdf import PdfReader
 
 
-def extract_text(pdf_path: str) -> list[str]:
-    """Return a list with the text of each page of the PDF.
+def clean_text(text: str) -> str:
+    """Remove extra spaces and empty lines from extracted PDF text."""
+    lines = [" ".join(line.split()) for line in text.splitlines()]
+    return "\n".join(line for line in lines if line)
 
-    Example: ["text of page 1", "text of page 2", ...]
+
+def extract_text(pdf: str | BinaryIO) -> list[str]:
+    """Return a list with the cleaned text of each page.
+
+    `pdf` can be a file path or an opened file (e.g. a Streamlit upload).
+    Example result: ["text of page 1", "text of page 2", ...]
     """
-    # TODO: open the PDF with PdfReader
-    # TODO: loop over reader.pages and get the text of each page
-    # TODO: return the list of page texts
-    pass
+    reader = PdfReader(pdf)
+    return [clean_text(page.extract_text() or "") for page in reader.pages]
 
 
 if __name__ == "__main__":
-    # Quick test: python src/pdf_reader.py
-    pages = extract_text("data/example.pdf")
+    # Quick manual test: python -m src.pdf_reader data/example.pdf
+    import sys
+
+    path = sys.argv[1] if len(sys.argv) > 1 else "data/example.pdf"
+    pages = extract_text(path)
     print(f"Number of pages: {len(pages)}")
-    print(pages[0][:500])
+    print(pages[0][:500] if pages else "(no text)")
