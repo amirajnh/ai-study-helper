@@ -1,39 +1,64 @@
 """
 Step 2: Summaries
 
-Send lecture text to a LOCAL LLM (via Ollama) and get a short summary back.
-No API key needed: the model runs on your own computer.
-
-Before running: install Ollama and run  ollama pull llama3.2
+Summarize lecture text with the local LLM. Long lectures are split into
+blocks, each block is summarized, and then the partial summaries are
+combined ("map-reduce" summarization).
 """
 
-import ollama
+from .llm import ask_llm
 
-MODEL = "llama3.2"  # small, fast model. Try others later (e.g. "mistral")
+MAX_CHARS = 6000  # roughly what a small local model handles well in one request
+
+SYSTEM_PROMPT = (
+    "You are a helpful study assistant for university students. "
+    "You explain lecture content clearly and accurately. "
+    "Only use information from the text you are given."
+)
 
 
-def ask_llm(prompt: str) -> str:
-    """Send a prompt to the local model and return its answer."""
-    response = ollama.chat(
-        model=MODEL,
-        messages=[{"role": "user", "content": prompt}],
-    )
-    return response["message"]["content"]
+def group_pages(pages: list[str], max_chars: int = MAX_CHARS) -> list[str]:
+    """Group page texts into blocks of at most max_chars characters."""
+    blocks: list[str] = []
+    current = ""
+    for page in pages:
+        if not page.strip():
+            continue
+        # A single very long page is cut into several pieces.
+        for start in range(0, len(page), max_chars):
+            piece = page[start:start + max_chars]
+            if current and len(current) + len(piece) + 2 > max_chars:
+                blocks.append(current)
+                current = ""
+            current = f"{current}\n\n{piece}" if current else piece
+    if current:
+        blocks.append(current)
+    return blocks
 
 
 def summarize(text: str, language: str = "English") -> str:
-    """Return a short summary of the given lecture text."""
-    # TODO: write a prompt that asks for a summary (e.g. 5 bullet points)
-    # TODO: call ask_llm(prompt) and return the answer
-    pass
+    """Return a short bullet-point summary of one block of lecture text."""
+    prompt = (
+        f"Summarize the following lecture text in {language}.\n"
+        "Use 5 to 8 short bullet points with the most important concepts "
+        "and definitions. Do not add information that is not in the text.\n\n"
+        f"Lecture text:\n{text}"
+    )
+    return ask_llm(prompt, system=SYSTEM_PROMPT)
 
 
-def summarize_lecture(pages: list[str]) -> str:
-    """Summarize a whole lecture (list of page texts).
+def summarize_lecture(pages: list[str], language: str = "English") -> str:
+    """Summarize a whole lecture (list of page texts)."""
+    blocks = group_pages(pages)
+    if not blocks:
+        return "No text found in this PDF. Is it a scanned document?"
+    if len(blocks) == 1:
+        return summarize(blocks[0], language)
 
-    Tip: long lectures may be too big for one request.
-    Split them into chunks of a few pages, summarize each chunk,
-    then summarize the summaries.
-    """
-    # TODO
-    pass
+    partial = [summarize(block, language) for block in blocks]
+    prompt = (
+        f"Here are summaries of different parts of one lecture. Combine them "
+        f"into one clear summary in {language} with a short title and 8 to 12 "
+        "bullet points. Remove repetitions.\n\n" + "\n\n---\n\n".join(partial)
+    )
+    return ask_llm(prompt, system=SYSTEM_PROMPT)
