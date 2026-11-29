@@ -1,4 +1,4 @@
-pandas
-matplotlib
-jupyter
+pypdf
+openai
+python-dotenv
 streamlit
