@@ -1,0 +1,2 @@
+# Keep lecture PDFs out of GitHub (they are usually copyrighted)
+*.pdf
