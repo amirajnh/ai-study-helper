@@ -2,3 +2,4 @@ pypdf
 ollama
 numpy
 streamlit
+pytest
