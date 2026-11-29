@@ -1,47 +1,55 @@
-# 📊 Werkstudent Job Market Analyzer
+# 📚 AI Study Helper
 
-Which skills do companies in Hannover actually ask for in IT Werkstudent jobs? This project collects job ads, stores them in a SQL database, analyzes them with Python and uses an LLM to extract skills and match them against a CV.
+Turn lecture slides into a personal study buddy. Upload a lecture PDF and the AI Study Helper creates **summaries**, **quiz questions** and lets you **ask questions about the material**, with answers based only on your own lecture notes.
 
 > 🚧 **Work in progress.** I'm building this step by step. Follow the roadmap below!
 
 ## ✨ Planned features
-- 🗃️ Store job ads in a **SQLite** database (title, company, city, language, skills)
-- 🧹 Clean and analyze the data with **pandas**
-- 🤖 Use an **LLM** to extract structured skills from free-text job descriptions
-- 🎯 **CV matching:** how well does my profile fit each job?
-- 📈 Interactive **Streamlit** dashboard
+- 📄 Upload lecture PDFs and extract the text
+- 📝 Generate short **summaries** per lecture or chapter
+- ❓ Create **quiz questions** (multiple choice & open questions) for exam prep
+- 💬 **Chat with your lecture notes**: ask questions and get answers with the source page (RAG)
+- 🌍 Works with **German and English** material
+- 🖥️ Simple web interface with **Streamlit**
 
 ## 🛠️ Tech stack
-Python · SQL (SQLite) · pandas · LLM API · Streamlit
+Python · LLM API · Embeddings & vector search (RAG) · Streamlit · pypdf
 
 ## 🗺️ Roadmap
-- [ ] **Step 1: Data collection.** Gather ~50 job ads into `data/raw/`
-- [ ] **Step 2: Database.** Design the schema and load the ads into SQLite
-- [ ] **Step 3: Analysis.** Top skills, English vs. German jobs, companies (notebook)
-- [ ] **Step 4: AI skill extraction.** LLM turns job text into a clean skill list
-- [ ] **Step 5: CV matching.** Score how well a CV fits each job
-- [ ] **Step 6: Dashboard.** Streamlit app with charts and filters
+- [ ] **Step 1: PDF reading.** Extract text from a lecture PDF, page by page
+- [ ] **Step 2: Summaries.** Send chunks to an LLM and get clean summaries
+- [ ] **Step 3: Quiz generator.** Create quiz questions with answers as JSON
+- [ ] **Step 4: Embeddings.** Split text into chunks and store embeddings in a vector database
+- [ ] **Step 5: Q&A chat (RAG).** Answer questions using only the relevant lecture chunks, with page references
+- [ ] **Step 6: Web app.** Streamlit interface: upload → summary → quiz → chat
 
 ## 📁 Project structure
 ```
-werkstudent-job-analyzer/
-├── data/
-│   ├── raw/          # original job ads
-│   └── processed/    # cleaned data
-├── notebooks/        # exploration & analysis
-├── src/              # Python code (database, extraction, matching)
-├── app.py            # Streamlit dashboard (later)
+ai-study-helper/
+├── data/             # sample lecture PDFs (not committed if copyrighted)
+├── notebooks/        # experiments
+├── src/
+│   ├── pdf_reader.py
+│   ├── summarizer.py
+│   ├── quiz.py
+│   └── rag.py
+├── app.py            # Streamlit app
 ├── requirements.txt
 └── README.md
 ```
 
 ## 🚀 Getting started
 ```bash
-git clone https://github.com/amirajnh/werkstudent-job-analyzer.git
-cd werkstudent-job-analyzer
+git clone https://github.com/amirajnh/ai-study-helper.git
+cd ai-study-helper
 python -m venv venv
 source venv/bin/activate   # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+```
+
+Create a `.env` file with your API key (never commit it!):
+```
+OPENAI_API_KEY=your-key-here
 ```
 
 ## 👩‍💻 Author
